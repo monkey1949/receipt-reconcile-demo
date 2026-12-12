@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ReceiptCheck Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f7f8f7;
+        --surface: #ffffff;
+        --surface-2: #eef1ee;
+        --ink: #22302a;
+        --ink-soft: #55645c;
+        --line: #dde3dd;
+        --accent: #2e6b4f;
+        --accent-hover: #265a42;
+        --accent-ink: #ffffff;
+        --ok-bg: #e6f2e9;
+        --ok-ink: #256b3f;
+        --bad-bg: #fbeae7;
+        --bad-ink: #a02c1d;
+        --bad-row: #fdf1ef;
+        --bad-line: #efc4bc;
+        --warn-bg: #fdf3e0;
+        --warn-ink: #7a5410;
+        --shadow: 0 1px 2px rgba(34, 48, 42, 0.05), 0 8px 24px rgba(34, 48, 42, 0.05);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161a18;
+          --surface: #1f2421;
+          --surface-2: #272d29;
+          --ink: #e6ece8;
+          --ink-soft: #a7b3ab;
+          --line: #333b36;
+          --accent: #4da87e;
+          --accent-hover: #5cb98f;
+          --accent-ink: #0f1a14;
+          --ok-bg: #1e3527;
+          --ok-ink: #8fd3a6;
+          --bad-bg: #3d211d;
+          --bad-ink: #f0a294;
+          --bad-row: #2c1e1b;
+          --bad-line: #5c332c;
+          --warn-bg: #38300f;
+          --warn-ink: #e8c97a;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 40px 20px 56px;
+      }
+      h1 {
+        font-family: "Source Serif 4", Georgia, serif;
+        font-weight: 700;
+        font-size: clamp(1.9rem, 5vw, 2.6rem);
+        line-height: 1.15;
+        margin: 0 0 10px;
+        letter-spacing: -0.01em;
+      }
+      .lede {
+        color: var(--ink-soft);
+        font-size: 1.05rem;
+        margin: 0 0 32px;
+        max-width: 62ch;
+      }
+      h2 {
+        font-family: "Source Serif 4", Georgia, serif;
+        font-weight: 600;
+        font-size: 1.3rem;
+        margin: 0 0 6px;
+      }
+      .section-note { color: var(--ink-soft); margin: 0 0 16px; font-size: 0.95rem; }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 24px;
+        margin-bottom: 24px;
+      }
+
+      label.field-label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 168px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.82rem;
+        line-height: 1.6;
+        padding: 12px 14px;
+      }
+      textarea:focus-visible, button:focus-visible, .file-label:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .format-hint {
+        color: var(--ink-soft);
+        font-size: 0.85rem;
+        margin: 8px 0 0;
+      }
+      .format-hint code {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        background: var(--surface-2);
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 0.8rem;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      button, .file-label {
+        font: inherit;
+        font-size: 0.95rem;
+        font-weight: 500;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        padding: 9px 18px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      button:hover, .file-label:hover { background: var(--surface-2); }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+      }
+      button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      button:disabled:hover { background: var(--surface); }
+      button.primary:disabled:hover { background: var(--accent); }
+      input[type="file"] {
+        position: absolute;
+        width: 1px; height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+
+      .alert {
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 0.92rem;
+        margin-top: 16px;
+        display: none;
+      }
+      .alert.show { display: block; }
+      .alert.error { background: var(--bad-bg); color: var(--bad-ink); }
+      .alert ul { margin: 6px 0 0; padding-left: 20px; }
+
+      /* Summary */
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px 20px;
+        text-align: center;
+      }
+      .stat .num {
+        font-family: "Source Serif 4", Georgia, serif;
+        font-size: 2.1rem;
+        font-weight: 700;
+        line-height: 1.1;
+        display: block;
+      }
+      .stat .cap { color: var(--ink-soft); font-size: 0.88rem; }
+      .stat.bad .num { color: var(--bad-ink); }
+      .stat.ok .num { color: var(--ok-ink); }
+
+      /* Fix-first list */
+      .fix-list { list-style: none; margin: 0; padding: 0; }
+      .fix-list li {
+        background: var(--bad-row);
+        border: 1px solid var(--bad-line);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+      }
+      .fix-list li:last-child { margin-bottom: 0; }
+      .fix-list .fix-head { font-weight: 600; margin-bottom: 2px; }
+      .fix-list .fix-why { color: var(--ink-soft); font-size: 0.93rem; }
+      .all-clear {
+        background: var(--ok-bg);
+        color: var(--ok-ink);
+        border-radius: 10px;
+        padding: 14px 16px;
+        font-weight: 500;
+      }
+
+      /* Results table */
+      .table-scroll { overflow-x: visible; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+      th, td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-soft);
+        border-bottom: 2px solid var(--line);
+      }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      td.num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.86rem; }
+      tbody tr:last-child td { border-bottom: none; }
+      tr.row-bad { background: var(--bad-row); }
+      tr.row-bad td { border-bottom-color: var(--bad-line); }
+      .badge {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
+      .badge.bad { background: var(--bad-bg); color: var(--bad-ink); }
+      .badge.unknown { background: var(--warn-bg); color: var(--warn-ink); }
+      .diff-bad { color: var(--bad-ink); font-weight: 600; }
+      .empty-note { color: var(--ink-soft); margin: 0; }
+
+      .hidden { display: none !important; }
+      footer {
+        color: var(--ink-soft);
+        font-size: 0.85rem;
+        text-align: center;
+        margin-top: 8px;
+      }
+
+      /* Phone: table becomes stacked cards, no sideways scroll */
+      @media (max-width: 640px) {
+        .wrap { padding: 28px 14px 48px; }
+        .card { padding: 18px 16px; }
+        .summary { gap: 8px; }
+        .stat { padding: 14px 8px; }
+        .stat .num { font-size: 1.6rem; }
+        .actions button, .actions .file-label { flex: 1 1 auto; }
+        table, thead, tbody, tr, td { display: block; width: 100%; }
+        thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        tr {
+          border: 1px solid var(--line);
+          border-radius: 10px;
+          margin-bottom: 12px;
+          padding: 8px 4px;
+        }
+        tr.row-bad { border-color: var(--bad-line); }
+        td {
+          border-bottom: none;
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: 16px;
+          padding: 5px 12px;
+        }
+        td::before {
+          content: attr(data-label);
+          font-size: 0.78rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: var(--ink-soft);
+          flex-shrink: 0;
+        }
+        td.num { text-align: right; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>ReceiptCheck</h1>
+      <p class="lede">
+        Paste a batch of receipts and ReceiptCheck adds up each one —
+        subtotal plus tax — and flags any receipt where the printed total
+        doesn't match. Everything runs in your browser; nothing is uploaded
+        or sent anywhere.
+      </p>
+
+      <section class="card" aria-labelledby="input-heading">
+        <h2 id="input-heading">1. Add your receipts</h2>
+        <p class="section-note">Paste CSV data below, upload a .csv file, or load the sample batch to see how it works.</p>
+
+        <label class="field-label" for="csv-input">Receipt data (CSV)</label>
+        <textarea id="csv-input" spellcheck="false" placeholder="receipt_id,merchant,date,subtotal,tax,total&#10;R001,Supermarket A,2026-12-01,100.00,8.00,108.00"></textarea>
+        <p class="format-hint">
+          Expected columns: <code>receipt_id</code>, <code>merchant</code>, <code>date</code>,
+          <code>subtotal</code>, <code>tax</code>, <code>total</code> — with a header row, in that order.
+        </p>
+
+        <div class="actions">
+          <button type="button" class="primary" id="btn-check">Check receipts</button>
+          <button type="button" id="btn-sample">Load sample</button>
+          <label class="file-label" for="file-input" tabindex="0">Upload CSV file</label>
+          <input type="file" id="file-input" accept=".csv,text/csv,text/plain" />
+          <button type="button" id="btn-clear">Clear</button>
+        </div>
+
+        <div class="alert error" id="input-alert" role="alert"></div>
+      </section>
+
+      <section id="results" class="hidden" aria-labelledby="results-heading">
+        <h2 id="results-heading" style="margin-bottom:14px;">2. Results</h2>
+
+        <div class="summary">
+          <div class="stat"><span class="num" id="stat-checked">0</span><span class="cap">Checked</span></div>
+          <div class="stat ok"><span class="num" id="stat-match">0</span><span class="cap">Match</span></div>
+          <div class="stat bad"><span class="num" id="stat-mismatch">0</span><span class="cap">Mismatches</span></div>
+        </div>
+
+        <div class="card" id="fix-card">
+          <h2>Mismatches — fix these first</h2>
+          <p class="section-note">A receipt counts as a mismatch when its total is off by more than 0.01 from subtotal + tax.</p>
+          <div id="fix-body"></div>
+        </div>
+
+        <div class="card">
+          <h2>All receipts</h2>
+          <p class="section-note">Expected = subtotal + tax. Difference = total − expected.</p>
+          <div class="table-scroll">
+            <table id="results-table">
+              <thead>
+                <tr>
+                  <th>Receipt</th>
+                  <th>Merchant</th>
+                  <th>Date</th>
+                  <th class="num">Subtotal</th>
+                  <th class="num">Tax</th>
+                  <th class="num">Total</th>
+                  <th class="num">Expected</th>
+                  <th class="num">Difference</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <button type="button" id="btn-download">Download results (CSV)</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>ReceiptCheck demo — amounts are compared in whole cents, so rounding never hides a real mismatch.</footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var SAMPLE_CSV = [
+          "receipt_id,merchant,date,subtotal,tax,total",
+          "R001,Supermarket A,2026-12-01,100.00,8.00,108.00",
+          "R002,Convenience store B,2026-12-02,59.50,4.76,64.26",
+          "R003,Restaurant C,2026-12-03,120.00,9.60,128.00",
+          "R004,Bookstore D,2026-12-04,45.00,0.00,45.00",
+          "R005,Hardware store E,2026-12-05,200.00,16.00,216.05"
+        ].join("\n");
+
+        var TOLERANCE_CENTS = 1; // mismatch when |difference| > 0.01
+
+        var textarea = document.getElementById("csv-input");
+        var fileInput = document.getElementById("file-input");
+        var alertBox = document.getElementById("input-alert");
+        var resultsSection = document.getElementById("results");
+        var lastResults = null;
+
+        // ---------- Money: parse a decimal string into integer cents ----------
+        // Works on the string, never on floats, so 0.1 + 0.2 style errors
+        // can't happen. Rounds a third decimal digit half-up.
+        function parseMoneyToCents(raw) {
+          if (raw == null) return null;
+          var s = String(raw).trim().replace(/[$£€¥,\s]/g, "");
+          if (s === "") return null;
+          var m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(s);
+          if (!m || (m[2] === "" && !m[3])) return null;
+          var sign = m[1] === "-" ? -1 : 1;
+          var whole = m[2] === "" ? 0 : parseInt(m[2], 10);
+          var frac = (m[3] || "") + "000";
+          var cents = whole * 100 + parseInt(frac.slice(0, 2), 10);
+          if (parseInt(frac.charAt(2), 10) >= 5) cents += 1;
+          return sign * cents;
+        }
+
+        function formatCents(cents) {
+          var sign = cents < 0 ? "-" : "";
+          var abs = Math.abs(cents);
+          var whole = Math.floor(abs / 100);
+          var frac = abs % 100;
+          return sign + whole + "." + (frac < 10 ? "0" : "") + frac;
+        }
+
+        function formatSignedCents(cents) {
+          if (cents === 0) return "0.00";
+          return (cents > 0 ? "+" : "-") + formatCents(Math.abs(cents));
+        }
+
+        // ---------- Minimal CSV parser (quotes, commas in quotes, CRLF) ----------
+        function parseCSV(text) {
+          var rows = [];
+          var row = [];
+          var field = "";
+          var inQuotes = false;
+          var i, c;
+          text = String(text).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+          for (i = 0; i < text.length; i++) {
+            c = text.charAt(i);
+            if (inQuotes) {
+              if (c === '"') {
+                if (text.charAt(i + 1) === '"') { field += '"'; i++; }
+                else inQuotes = false;
+              } else field += c;
+            } else if (c === '"') {
+              inQuotes = true;
+            } else if (c === ",") {
+              row.push(field); field = "";
+            } else if (c === "\n") {
+              row.push(field); field = "";
+              rows.push(row); row = [];
+            } else field += c;
+          }
+          row.push(field);
+          rows.push(row);
+          // Drop fully blank rows
+          return rows.filter(function (r) {
+            return r.some(function (f) { return String(f).trim() !== ""; });
+          });
+        }
+
+        function csvEscape(value) {
+          var s = String(value == null ? "" : value);
+          if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+          return s;
+        }
+
+        function showErrors(messages) {
+          if (!messages.length) {
+            alertBox.className = "alert error";
+            alertBox.innerHTML = "";
+            return;
+          }
+          var html = "<strong>Please fix these problems:</strong><ul>";
+          messages.forEach(function (msg) {
+            html += "<li>" + msg.replace(/</g, "&lt;") + "</li>";
+          });
+          html += "</ul>";
+          alertBox.innerHTML = html;
+          alertBox.classList.add("show");
+        }
+
+        function escapeHtml(s) {
+          return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        // ---------- Checking ----------
+        function checkReceipts() {
+          var text = textarea.value;
+          var errors = [];
+          if (text.trim() === "") {
+            showErrors(["There is no data to check yet. Paste some CSV, upload a file, or click \u201CLoad sample\u201D."]);
+            resultsSection.classList.add("hidden");
+            lastResults = null;
+            return;
+          }
+
+          var rows = parseCSV(text);
+          if (!rows.length) {
+            showErrors(["Could not read any rows from the input."]);
+            return;
+          }
+
+          // Skip a header row if the first row names the columns.
+          var first = rows[0].map(function (f) { return String(f).trim().toLowerCase(); });
+          var startIndex = 0;
+          if (first.indexOf("receipt_id") !== -1 || first.indexOf("subtotal") !== -1) {
+            startIndex = 1;
+          }
+
+          var results = [];
+          for (var r = startIndex; r < rows.length; r++) {
+            var cols = rows[r];
+            var lineNo = r + 1;
+            if (cols.length < 6) {
+              errors.push("Line " + lineNo + ": expected 6 columns (receipt_id, merchant, date, subtotal, tax, total) but found " + cols.length + ". That line was skipped.");
+              continue;
+            }
+            var rec = {
+              id: String(cols[0]).trim(),
+              merchant: String(cols[1]).trim(),
+              date: String(cols[2]).trim(),
+              subtotalRaw: String(cols[3]).trim(),
+              taxRaw: String(cols[4]).trim(),
+              totalRaw: String(cols[5]).trim()
+            };
+            rec.subtotalC = parseMoneyToCents(rec.subtotalRaw);
+            rec.taxC = parseMoneyToCents(rec.taxRaw);
+            rec.totalC = parseMoneyToCents(rec.totalRaw);
+
+            if (rec.subtotalC === null || rec.taxC === null || rec.totalC === null) {
+              rec.status = "unknown";
+              rec.note = "One of the amounts isn't a number, so this receipt couldn't be checked.";
+              errors.push("Line " + lineNo + " (" + (rec.id || "no ID") + "): subtotal, tax and total must all be numbers.");
+            } else {
+              rec.expectedC = rec.subtotalC + rec.taxC;
+              rec.diffC = rec.totalC - rec.expectedC;
+              rec.status = Math.abs(rec.diffC) > TOLERANCE_CENTS ? "mismatch" : "ok";
+            }
+            results.push(rec);
+          }
+
+          if (!results.length && !errors.length) {
+            errors.push("No receipt rows found — the input looks like it only has a header row.");
+          }
+          showErrors(errors);
+          lastResults = results;
+          renderResults(results);
+        }
+
+        function plainReason(rec) {
+          var expected = formatCents(rec.expectedC);
+          var total = formatCents(rec.totalC);
+          var diff = formatCents(Math.abs(rec.diffC));
+          if (rec.diffC < 0) {
+            return "The total on the receipt is " + total + ", but subtotal + tax comes to " +
+              expected + " — the total is " + diff + " too low. The customer may have been undercharged, or an item or tax line is missing.";
+          }
+          return "The total on the receipt is " + total + ", but subtotal + tax comes to " +
+            expected + " — the total is " + diff + " too high. Check for a double-counted item or a wrong tax amount.";
+        }
+
+        function renderResults(results) {
+          var checked = results.length;
+          var matches = results.filter(function (r) { return r.status === "ok"; }).length;
+          var mismatches = results.filter(function (r) { return r.status === "mismatch"; });
+
+          document.getElementById("stat-checked").textContent = checked;
+          document.getElementById("stat-match").textContent = matches;
+          document.getElementById("stat-mismatch").textContent = mismatches.length;
+
+          // Fix-first list
+          var fixBody = document.getElementById("fix-body");
+          if (!mismatches.length) {
+            fixBody.innerHTML = '<div class="all-clear">Nothing to fix — every receipt that could be checked adds up.</div>';
+          } else {
+            var html = '<ul class="fix-list">';
+            mismatches.forEach(function (rec) {
+              html += "<li>" +
+                '<div class="fix-head">' + escapeHtml(rec.id || "(no ID)") +
+                (rec.merchant ? " — " + escapeHtml(rec.merchant) : "") + "</div>" +
+                '<div class="fix-why">' + escapeHtml(plainReason(rec)) + "</div>" +
+                "</li>";
+            });
+            html += "</ul>";
+            fixBody.innerHTML = html;
+          }
+
+          // Full table
+          var tbody = document.getElementById("results-body");
+          var rowsHtml = "";
+          results.forEach(function (rec) {
+            var badge, diffCell, expectedCell;
+            if (rec.status === "unknown") {
+              badge = '<span class="badge unknown">Couldn\'t check</span>';
+              diffCell = "—";
+              expectedCell = "—";
+            } else if (rec.status === "mismatch") {
+              badge = '<span class="badge bad">Mismatch</span>';
+              diffCell = '<span class="diff-bad">' + formatSignedCents(rec.diffC) + "</span>";
+              expectedCell = formatCents(rec.expectedC);
+            } else {
+              badge = '<span class="badge ok">OK</span>';
+              diffCell = formatSignedCents(rec.diffC);
+              expectedCell = formatCents(rec.expectedC);
+            }
+            rowsHtml += '<tr' + (rec.status === "mismatch" ? ' class="row-bad"' : "") + ">" +
+              '<td data-label="Receipt">' + escapeHtml(rec.id) + "</td>" +
+              '<td data-label="Merchant">' + escapeHtml(rec.merchant) + "</td>" +
+              '<td data-label="Date">' + escapeHtml(rec.date) + "</td>" +
+              '<td class="num" data-label="Subtotal">' + escapeHtml(rec.subtotalRaw) + "</td>" +
+              '<td class="num" data-label="Tax">' + escapeHtml(rec.taxRaw) + "</td>" +
+              '<td class="num" data-label="Total">' + escapeHtml(rec.totalRaw) + "</td>" +
+              '<td class="num" data-label="Expected">' + expectedCell + "</td>" +
+              '<td class="num" data-label="Difference">' + diffCell + "</td>" +
+              '<td data-label="Status">' + badge + "</td>" +
+              "</tr>";
+          });
+          tbody.innerHTML = rowsHtml;
+
+          resultsSection.classList.remove("hidden");
+          resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        // ---------- Download ----------
+        function downloadResults() {
+          if (!lastResults || !lastResults.length) return;
+          var lines = ["receipt_id,merchant,date,subtotal,tax,total,expected_total,difference,status"];
+          lastResults.forEach(function (rec) {
+            var status = rec.status === "ok" ? "OK" : rec.status === "mismatch" ? "Mismatch" : "Could not check";
+            lines.push([
+              csvEscape(rec.id),
+              csvEscape(rec.merchant),
+              csvEscape(rec.date),
+              rec.subtotalC === null ? csvEscape(rec.subtotalRaw) : formatCents(rec.subtotalC),
+              rec.taxC === null ? csvEscape(rec.taxRaw) : formatCents(rec.taxC),
+              rec.totalC === null ? csvEscape(rec.totalRaw) : formatCents(rec.totalC),
+              rec.status === "unknown" ? "" : formatCents(rec.expectedC),
+              rec.status === "unknown" ? "" : formatSignedCents(rec.diffC),
+              status
+            ].join(","));
+          });
+          var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "receiptcheck-results.csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }
+
+        // ---------- Wire up controls ----------
+        document.getElementById("btn-check").addEventListener("click", checkReceipts);
+        document.getElementById("btn-sample").addEventListener("click", function () {
+          textarea.value = SAMPLE_CSV;
+          showErrors([]);
+          checkReceipts();
+        });
+        document.getElementById("btn-clear").addEventListener("click", function () {
+          textarea.value = "";
+          showErrors([]);
+          lastResults = null;
+          resultsSection.classList.add("hidden");
+          textarea.focus();
+        });
+        document.getElementById("btn-download").addEventListener("click", downloadResults);
+        fileInput.addEventListener("change", function () {
+          var file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            textarea.value = String(reader.result || "");
+            showErrors([]);
+            checkReceipts();
+          };
+          reader.onerror = function () {
+            showErrors(["That file couldn't be read. Try copying its contents and pasting them instead."]);
+          };
+          reader.readAsText(file);
+          fileInput.value = "";
+        });
+      })();
+    </script>
+  </body>
+</html>
